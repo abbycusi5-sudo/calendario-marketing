@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialPlanner Pro - Dashboard de Social Media & Content Marketing</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-layer-group brand-icon"></i>
+                <h2>SocialPlanner <span>Pro</span></h2>
+            </div>
+            <nav class="menu">
+                <button class="menu-item active" data-target="modulo-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard Ejecutivo
+                </button>
+                <button class="menu-item" data-target="modulo-campanas">
+                    <i class="fa-solid fa-bullhorn"></i> Gestión de Campañas
+                </button>
+                <button class="menu-item" data-target="modulo-calendario">
+                    <i class="fa-solid fa-calendar-days"></i> Calendario Editorial
+                </button>
+                <button class="menu-item" data-target="modulo-analisis">
+                    <i class="fa-solid fa-brain"></i> Análisis Inteligente
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn-theme">
+                    <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-header">
+                <div class="search-bar-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="global-search" placeholder="Buscar campañas, contenidos, copys, responsables...">
+                </div>
+                <div class="user-profile">
+                    <div class="export-quick-actions">
+                        <button class="btn btn-secondary" onclick="app.exportarTodoExcel()"><i class="fa-solid fa-file-excel"></i> Backup Excel</button>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100&auto=format&fit=crop" alt="Avatar" class="avatar">
+                </div>
+            </header>
+
+            <section id="modulo-dashboard" class="app-section active-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Dashboard Ejecutivo</h1>
+                        <p class="section-subtitle">Monitoreo en tiempo real de tu estrategia digital.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="app.exportarPDF('modulo-dashboard', 'Reporte_Ejecutivo')">
+                        <i class="fa-solid fa-file-pdf"></i> Exportar Reporte PDF
+                    </button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon blue"><i class="fa-solid fa-toggle-on"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-campanas-activas">0</h3><p>Campañas Activas</p></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon green"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-contenidos-prog">0</h3><p>Contenidos Prog.</p></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-contenidos-pub">0</h3><p>Publicados</p></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon purple"><i class="fa-solid fa-eye"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-alcance">0</h3><p>Alcance Total</p></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon orange"><i class="fa-solid fa-heart"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-engagement">0%</h3><p>Avg. Engagement</p></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon gold"><i class="fa-solid fa-funnel-dollar"></i></div>
+                        <div class="kpi-data"><h3 id="kpi-roi">0%</h3><p>ROI Estimado</p></div>
+                    </div>
+                </div>
+
+                <div class="best-content-banner" id="best-content-box">
+                    <div class="badge-best"><i class="fa-solid fa-trophy"></i> Mejor Contenido del Mes</div>
+                    <div id="best-content-detail">No hay suficientes datos publicados este mes.</div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Rendimiento y Objetivos de Campañas</h3>
+                        <canvas id="chart-campanas"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Distribución de Publicaciones por Red Social</h3>
+                        <canvas id="chart-plataformas"></canvas>
+                    </div>
+                    <div class="chart-container grid-col-span-2">
+                        <h3>Evolución de KPIs Mensuales (Alcance vs Interacciones)</h3>
+                        <canvas id="chart-evolucion"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="modulo-campanas" class="app-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Gestión Estratégica de Campañas</h1>
+                        <p class="section-subtitle">Planifica presupuestos, públicos objetivos y metas analíticas.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="modals.abrirCampana()"><i class="fa-solid fa-plus"></i> Nueva Campaña</button>
+                </div>
+
+                <div class="filters-wrapper">
+                    <input type="text" id="filter-campana-search" placeholder="Filtrar por nombre o responsable..." class="form-control inline-filter">
+                    <select id="filter-campana-estado" class="form-control inline-filter">
+                        <option value="">Todos los Estados</option>
+                        <option value="Activa">Activa</option>
+                        <option value="Pausada">Pausada</option>
+                        <option value="Finalizada">Finalizada</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Campaña</th>
+                                <th>Objetivo</th>
+                                <th>Presupuesto</th>
+                                <th>Canal Principal</th>
+                                <th>Fechas</th>
+                                <th>Estado</th>
+                                <th>Responsable</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-campanas-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="modulo-calendario" class="app-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Calendario Editorial de Contenidos</h1>
+                        <p class="section-subtitle">Administra cronogramas cruzados de tus canales de difusión.</p>
+                    </div>
+                    <div class="calendar-actions">
+                        <div class="view-switcher">
+                            <button class="btn-switch active" data-view="mes">Mes</button>
+                            <button class="btn-switch" data-view="lista">Vista Lista</button>
+                        </div>
+                        <button class="btn btn-secondary" onclick="app.exportarPDF('calendar-render-block', 'Calendario_Mensual')">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar Calendario
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calendar-navigation-bar">
+                    <div class="nav-arrows">
+                        <button onclick="calendar.navegarAnteriorAnio()" class="btn-nav" title="Año Anterior"><i class="fa-solid fa-angles-left"></i></button>
+                        <button onclick="calendar.navegarAnteriorMes()" class="btn-nav" title="Mes Anterior"><i class="fa-solid fa-angle-left"></i></button>
+                    </div>
+                    <h2 id="calendar-current-label">Junio 2026</h2>
+                    <div class="nav-arrows">
+                        <button onclick="calendar.navegarSiguienteMes()" class="btn-nav" title="Mes Siguiente"><i class="fa-solid fa-angle-right"></i></button>
+                        <button onclick="calendar.navegarSiguienteAnio()" class="btn-nav" title="Año Siguiente"><i class="fa-solid fa-angles-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="filters-wrapper">
+                    <select id="filter-cal-plataforma" class="form-control inline-filter">
+                        <option value="">Todas las Redes</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="YouTube">YouTube</option>
+                    </select>
+                    <select id="filter-cal-tipo" class="form-control inline-filter">
+                        <option value="">Todos los Tipos</option>
+                        <option value="Educativo">Educativo</option>
+                        <option value="Promocional">Promocional</option>
+                        <option value="Institucional">Institucional</option>
+                        <option value="Entretenimiento">Entretenimiento</option>
+                    </select>
+                </div>
+
+                <div id="calendar-render-block">
+                    <div id="calendar-grid-view" class="calendar-grid">
+                        </div>
+
+                    <div id="calendar-list-view" class="calendar-list" style="display: none;">
+                        <div class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha / Hora</th>
+                                        <th>Contenido</th>
+                                        <th>Plataforma</th>
+                                        <th>Categoría</th>
+                                        <th>Estado</th>
+                                        <th>Responsable</th>
+                                        <th>Métricas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calendar-list-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="modulo-analisis" class="app-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Análisis Inteligente Automatizado</h1>
+                        <p class="section-subtitle">Recomendaciones basadas en tus datos históricos reales.</p>
+                    </div>
+                </div>
+
+                <div class="insights-container">
+                    <div class="insight-summary-card">
+                        <h3>Métricas de Eficiencia Global</h3>
+                        <div class="summary-stats-grid">
+                            <div class="stat-box">💡 <span id="insight-avg-ctr">0.0%</span><p>CTR Promedio</p></div>
+                            <div class="stat-box">🎯 <span id="insight-avg-eng">0.0%</span><p>Engagement Promedio</p></div>
+                            <div class="stat-box">📈 <span id="insight-total-conversions">0</span><p>Conversiones Logradas</p></div>
+                            <div class="stat-box">🥇 <span id="insight-best-platform">-</span><p>Mejor Plataforma</p></div>
+                        </div>
+                    </div>
+
+                    <div class="ai-recommendations-block">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Sugerencias y Auditoría de Algoritmo</h3>
+                        <ul id="ai-recommendations-list" class="recommendations-list">
+                            </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-campana" class="modal-overlay">
+        <div class="modal-wrapper">
+            <div class="modal-header">
+                <h3 id="modal-campana-title">Registrar Nueva Campaña</h3>
+                <button class="close-modal" onclick="modals.cerrarCampana()">&times;</button>
+            </div>
+            <form id="form-campana" onsubmit="app.guardarCampana(event)">
+                <input type="hidden" id="campana-id">
+                <div class="form-grid">
+                    <div class="form-group grid-col-span-2">
+                        <label>Nombre de la Campaña *</label>
+                        <input type="text" id="campana-nombre" class="form-control" required placeholder="Ej: Campaña Cyber Wow Junio">
+                    </div>
+                    <div class="form-group">
+                        <label>Objetivo Comercial *</label>
+                        <select id="campana-objetivo" class="form-control" required>
+                            <option value="Conversión / Ventas">Conversión / Ventas</option>
+                            <option value="Generación de Leads">Generación de Leads</option>
+                            <option value="Reconocimiento de Marca">Reconocimiento de Marca</option>
+                            <option value="Tráfico al sitio Web">Tráfico al sitio Web</option>
+                            <option value="Interacción / Engagement">Interacción / Engagement</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Canal Principal de Difusión *</label>
+                        <select id="campana-canal" class="form-control" required>
+                            <option value="Facebook Ads">Facebook Ads</option>
+                            <option value="Instagram Ads">Instagram Ads</option>
+                            <option value="TikTok Ads">TikTok Ads</option>
+                            <option value="Google Search">Google Search</option>
+                            <option value="LinkedIn Campaign">LinkedIn Campaign</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Presupuesto Asignado ($) *</label>
+                        <input type="number" id="campana-presupuesto" class="form-control" min="0" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Responsable de Cuenta *</label>
+                        <input type="text" id="campana-responsable" class="form-control" required placeholder="Nombre del analista">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Inicio *</label>
+                        <input type="date" id="campana-inicio" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Finalización *</label>
+                        <input type="date" id="campana-fin" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado Inicial *</label>
+                        <select id="campana-estado" class="form-control" required>
+                            <option value="Activa">Activa</option>
+                            <option value="Pausada">Pausada</option>
+                            <option value="Finalizada">Finalizada</option>
+                        </select>
+                    </div>
+                    <div class="form-group grid-col-span-2">
+                        <label>Público Objetivo (Buyer Persona)</label>
+                        <input type="text" id="campana-publico" class="form-control" placeholder="Ej: Jóvenes de 18-35 años interesados en tecnología de Ayacucho">
+                    </div>
+                    <div class="form-group grid-col-span-2">
+                        <label>Descripción Corta / Notas</label>
+                        <textarea id="campana-descripcion" class="form-control" rows="2" placeholder="Detalles de la campaña..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="modals.cerrarCampana()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-contenido" class="modal-overlay">
+        <div class="modal-wrapper width-large">
+            <div class="modal-header">
+                <h3 id="modal-contenido-title">Planificar Pieza de Contenido</h3>
+                <button class="close-modal" onclick="modals.cerrarContenido()">&times;</button>
+            </div>
+            <form id="form-contenido" onsubmit="app.guardarContenido(event)">
+                <input type="hidden" id="contenido-id">
+                <div class="tabs-modal-container">
+                    <div class="form-grid">
+                        <div class="form-group grid-col-span-2">
+                            <label>Título del Contenido / Idea Central *</label>
+                            <input type="text" id="post-titulo" class="form-control" required placeholder="Ej: Lanzamiento de Ofertas de Invierno">
+                        </div>
+                        <div class="form-group">
+                            <label>Campaña Asociada</label>
+                            <select id="post-campana-id" class="form-control">
+                                <option value="">Ninguna - Publicación Orgánica</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Plataforma de Red Social *</label>
+                            <select id="post-plataforma" class="form-control" required>
+                                <option value="Facebook">Facebook</option>
+                                <option value="Instagram">Instagram</option>
+                                <option value="TikTok">TikTok</option>
+                                <option value="YouTube">YouTube</option>
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="Página Web">Página Web</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Contenido / Pilar *</label>
+                            <select id="post-tipo" class="form-control" required>
+                                <option value="Educativo">Educativo</option>
+                                <option value="Promocional">Promocional</option>
+                                <option value="Institucional">Institucional</option>
+                                <option value="Testimonial">Testimonial</option>
+                                <option value="Entretenimiento">Entretenimiento</option>
+                                <option value="Oferta">Oferta</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <input type="text" id="post-categoria" class="form-control" placeholder="Ej: Feed, Stories, Reels">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Publicación *</label>
+                            <input type="date" id="post-fecha" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Hora de Publicación *</label>
+                            <input type="time" id="post-hora" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Responsable de Creación *</label>
+                            <input type="text" id="post-responsable" class="form-control" required placeholder="Ej: Copywriter / Diseñador">
+                        </div>
+                        <div class="form-group">
+                            <label>Estado del Flujo *</label>
+                            <select id="post-estado" class="form-control" required>
+                                <option value="Borrador">Borrador</option>
+                                <option value="Programado">Programado</option>
+                                <option value="Publicado">Publicado</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group grid-col-span-2 border-top-form">
+                            <label><i class="fa-solid fa-pen-nib"></i> Copy Principal del Post</label>
+                            <textarea id="post-copy" class="form-control" rows="3" placeholder="Escribe el texto persuasivo que verá tu audiencia..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Llamada a la Acción (CTA)</label>
+                            <input type="text" id="post-cta" class="form-control" placeholder="Ej: Dale clic al enlace del perfil">
+                        </div>
+                        <div class="form-group">
+                            <label>Hashtags Estructurados</label>
+                            <input type="text" id="post-hashtags" class="form-control" placeholder="#SocialMedia #Negocios">
+                        </div>
+
+                        <div class="form-group">
+                            <label>URL del Recurso de Diseño (Figma / Drive)</label>
+                            <input type="url" id="post-url-recurso" class="form-control" placeholder="https://drive.google.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>Presupuesto Promocional Asignado ($)</label>
+                            <input type="number" id="post-presupuesto" class="form-control" min="0" value="0" step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="modals.cerrarContenido()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Contenido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-kpis" class="modal-overlay">
+        <div class="modal-wrapper">
+            <div class="modal-header">
+                <h3>Cargar Métricas y KPIs de Rendimiento</h3>
+                <button class="close-modal" onclick="modals.cerrarKpis()">&times;</button>
+            </div>
+            <p class="modal-instructions" style="margin-bottom: 15px; font-size: 13px; color: var(--text-muted);">
+                Ingresa los datos reales provistos por las herramientas analíticas de la plataforma nativa.
+            </p>
+            <form id="form-kpis" onsubmit="app.guardarKpis(event)">
+                <input type="hidden" id="kpi-contenido-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Personas Alcanzadas *</label>
+                        <input type="number" id="metric-alcance" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Impresiones Totales *</label>
+                        <input type="number" id="metric-impresiones" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Likes / Reacciones *</label>
+                        <input type="number" id="metric-likes" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Comentarios Registrados *</label>
+                        <input type="number" id="metric-comentarios" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Veces Compartido *</label>
+                        <input type="number" id="metric-compartidos" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Elementos Guardados *</label>
+                        <input type="number" id="metric-guardados" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Clics en el Enlace / CTA *</label>
+                        <input type="number" id="metric-clics" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Leads / Contactos *</label>
+                        <input type="number" id="metric-leads" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Ventas Consolidadas *</label>
+                        <input type="number" id="metric-ventas" class="form-control" min="0" required value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Inversión Ejecutada Real ($) *</label>
+                        <input type="number" id="metric-inversion" class="form-control" min="0" step="0.01" required value="0">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="modals.cerrarKpis()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Guardar Métricas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
